@@ -1,120 +1,101 @@
 # RetinaSight AI V2
 
-AI-Based Diabetic Retinopathy Classification
-Using ResNet50 and Logistic Regression.
+## Intelligent Diabetic Retinopathy Classification
 
-## Overview
+RetinaSight AI is an experimental AI-based application
+for classifying diabetic retinopathy from retinal fundus
+images.
 
-RetinaSight AI V2 is an experimental research
-application for classifying diabetic retinopathy
-from retinal fundus images.
+## Features
 
-It uses a pretrained ResNet50 model to extract
-2048-dimensional image features and a Logistic
-Regression classifier to predict five DR classes.
+- Retinal image upload
+- Image preprocessing
+- ResNet50 feature extraction
+- 2048-dimensional feature representation
+- Logistic Regression classification
+- Five DR classification categories
+- Interactive Streamlit interface
 
-## Model Architecture
+## Classification Categories
 
-Input Retinal Image
-       |
-       v
-Image Preprocessing
-       |
-       v
-ResNet50 Feature Extraction
-       |
-       v
-2048-D Feature Vector
-       |
-       v
-StandardScaler
-       |
-       v
-Logistic Regression
-       |
-       v
-Five-Class Prediction
-
-## DR Classes
-
-| Label | Class |
+| Class | Description |
 |---|---|
 | DR0 | No DR |
 | DR1 | Mild |
 | DR2 | Moderate |
 | DR3 | Severe |
-| DR4 | Proliferative DR |
+| DR4 | Proliferative |
 
-## Preprocessing
+## Model Architecture
 
-- Image resizing to 224x224
-- CLAHE contrast enhancement
-- RGB to LAB conversion
-- ImageNet normalization
-- ResNet50 feature extraction
-
-## Project Structure
-
-RetinaSight-AI-V2/
-|
-|-- app.py
-|-- final_model.joblib
-|-- feature_extractor.py
-|-- requirements.txt
-|-- README.md
-|-- config.py
-|-- .gitignore
+Retinal Fundus Image
+        |
+        v
+Image Preprocessing
+        |
+        v
+ResNet50 Feature Extraction
+        |
+        v
+2048-Dimensional Features
+        |
+        v
+StandardScaler
+        |
+        v
+Logistic Regression
+        |
+        v
+DR Classification
 
 ## Installation
 
-Create a virtual environment:
+Create environment:
 
 python -m venv venv
 
-Activate on Windows:
+Activate environment:
 
+Windows:
 venv\Scripts\activate
 
 Install dependencies:
 
 pip install -r requirements.txt
 
-Run the application:
+Run application:
 
 streamlit run app.py
 
-## Model
+## Model File
 
-The classifier is supplied as:
+Place the compatible model at:
 
 final_model.joblib
 
-The model expects 2048-dimensional features
-extracted using the corresponding ResNet50 pipeline.
+## Evaluation
 
-## Dataset and Evaluation
-
-The upstream classifier was developed using
-the APTOS 2019 dataset.
-
-Its published test accuracy and macro F1
-must not be interpreted as RetinaSight AI V2
+The model must be evaluated independently on a
+patient-independent test dataset before reporting
 performance on FDR26.
 
-Independent testing on a patient-independent
-FDR26 test set is required.
+Do not transfer performance metrics from another
+dataset to this project.
+
+## Model Provenance
+
+The classifier artifact is based on an externally
+provided pretrained model. Its original source,
+training dataset, and applicable redistribution
+license must be documented and verified.
+
+Feature extraction must match the model's original
+training pipeline exactly.
 
 ## Disclaimer
 
-This application is intended for educational
-and research purposes only.
+This application is intended for educational and
+research purposes only.
 
-It is not a medical device and must not be
-used to diagnose patients or make treatment
-decisions.
-
-## Source
-
-Original research implementation:
-
-https://github.com/tulip-dev-67/diabetic-retinopathy-classification
+It is not a medical device and must not be used
+for clinical diagnosis or treatment decisions.
