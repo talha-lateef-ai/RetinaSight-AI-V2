@@ -1,44 +1,30 @@
 import streamlit as st
 import joblib
-import numpy as np
 import pandas as pd
 
 from PIL import Image
 
-from config import MODEL_PATH, DR_LABELS
+from config import MODEL_PATH, CLASS_NAMES
 from feature_extractor import RetinaFeatureExtractor
 
 
-# -----------------------------------
-# PAGE CONFIGURATION
-# -----------------------------------
-
 st.set_page_config(
-    page_title="RetinaSight AI V2",
+    page_title="RetinaSight AI",
     page_icon="👁️",
     layout="wide"
 )
 
 
-# -----------------------------------
-# LOAD MODEL
-# -----------------------------------
-
 @st.cache_resource
 def load_model():
 
     if not MODEL_PATH.exists():
-
         raise FileNotFoundError(
-            "final_model.joblib not found!"
+            "Model file not found: final_model.joblib"
         )
 
     return joblib.load(MODEL_PATH)
 
-
-# -----------------------------------
-# LOAD FEATURE EXTRACTOR
-# -----------------------------------
 
 @st.cache_resource
 def load_extractor():
@@ -46,49 +32,34 @@ def load_extractor():
     return RetinaFeatureExtractor()
 
 
-# -----------------------------------
-# PREDICTION FUNCTION
-# -----------------------------------
-
-def predict_retinopathy(image):
+def predict_image(image):
 
     model = load_model()
 
     extractor = load_extractor()
 
-    # Extract 2048 features
     features = extractor.extract_features(image)
 
-    # Predict class
     prediction = int(model.predict(features)[0])
 
-    # Predict probabilities
     probabilities = model.predict_proba(features)[0]
 
     return prediction, probabilities
 
 
-# -----------------------------------
-# HEADER
-# -----------------------------------
+st.title("👁️ RetinaSight AI")
 
-st.title("👁️ RetinaSight AI V2")
+st.subheader(
+    "Intelligent Diabetic Retinopathy Classification"
+)
 
-st.markdown(
-    """
-    ### AI-Based Diabetic Retinopathy Classification
-
-    Upload a retinal fundus image to obtain an experimental
-    five-class classification result.
-    """
+st.write(
+    "Upload a retinal fundus image to obtain an "
+    "experimental five-class classification result."
 )
 
 st.divider()
 
-
-# -----------------------------------
-# SIDEBAR
-# -----------------------------------
 
 with st.sidebar:
 
@@ -96,9 +67,7 @@ with st.sidebar:
 
     st.write("Version 2.0")
 
-    st.markdown("---")
-
-    st.subheader("Model Information")
+    st.divider()
 
     st.write("Feature Extractor: ResNet50")
 
@@ -106,7 +75,7 @@ with st.sidebar:
 
     st.write("Feature Dimensions: 2048")
 
-    st.markdown("---")
+    st.divider()
 
     st.warning(
         "Research and educational use only. "
@@ -114,17 +83,13 @@ with st.sidebar:
     )
 
 
-# -----------------------------------
-# IMAGE UPLOAD
-# -----------------------------------
-
 uploaded_file = st.file_uploader(
     "Upload Retinal Fundus Image",
     type=["jpg", "jpeg", "png"]
 )
 
 
-if uploaded_file is not None:
+if uploaded_file:
 
     image = Image.open(uploaded_file).convert("RGB")
 
@@ -132,7 +97,7 @@ if uploaded_file is not None:
 
     with col1:
 
-        st.subheader("Uploaded Image")
+        st.subheader("Input Image")
 
         st.image(
             image,
@@ -141,61 +106,35 @@ if uploaded_file is not None:
 
     with col2:
 
-        st.subheader("Analysis")
-
-        st.write(
-            "Click below to analyze the retinal image."
-        )
+        st.subheader("Classification")
 
         if st.button(
-            "Analyze Retina",
+            "Analyze Image",
             type="primary",
             use_container_width=True
         ):
 
             try:
 
-                with st.spinner(
-                    "Extracting features and analyzing image..."
-                ):
+                with st.spinner("Analyzing retinal image..."):
 
-                    prediction, probabilities = (
-                        predict_retinopathy(image)
-                    )
+                    prediction, probabilities = predict_image(image)
 
-                # -----------------------------------
-                # RESULT
-                # -----------------------------------
-
-                st.success("Analysis completed!")
-
-                predicted_label = DR_LABELS[prediction]
-
-                st.subheader("Prediction Result")
+                st.success("Analysis completed")
 
                 st.metric(
                     "Predicted DR Class",
-                    predicted_label
+                    CLASS_NAMES[prediction]
                 )
 
-                # -----------------------------------
-                # PROBABILITY SCORES
-                # -----------------------------------
-
-                st.subheader("Class Scores")
-
                 results = pd.DataFrame({
-
-                    "DR Class": [
-                        DR_LABELS[i]
-                        for i in range(5)
+                    "Class": [
+                        CLASS_NAMES[i] for i in range(5)
                     ],
-
                     "Model Score (%)": [
                         round(float(p) * 100, 2)
                         for p in probabilities
                     ]
-
                 })
 
                 results = results.sort_values(
@@ -203,39 +142,31 @@ if uploaded_file is not None:
                     ascending=False
                 )
 
+                st.subheader("Class Scores")
+
                 st.dataframe(
                     results,
                     use_container_width=True,
                     hide_index=True
                 )
 
-                chart_data = results.set_index(
-                    "DR Class"
-                )
-
                 st.bar_chart(
-                    chart_data["Model Score (%)"]
+                    results.set_index("Class")
                 )
 
                 st.warning(
-                    "These are model-generated scores, "
-                    "not clinically calibrated probabilities. "
-                    "Consult an eye-care professional for diagnosis."
+                    "Model scores are not clinically calibrated "
+                    "probabilities. Consult a qualified eye-care "
+                    "professional for diagnosis."
                 )
 
             except Exception as error:
 
-                st.error(
-                    f"Prediction failed: {error}"
-                )
+                st.error(f"Prediction failed: {error}")
 
-
-# -----------------------------------
-# FOOTER
-# -----------------------------------
 
 st.divider()
 
 st.caption(
-    "RetinaSight AI V2 | Educational and Research Prototype"
+    "RetinaSight AI | Experimental Research Prototype"
 )
