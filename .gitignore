@@ -1,23 +1,16 @@
-# Python
 __pycache__/
-*.py[cod]
-*.pyo
+*.pyc
 
-# Virtual environment
 venv/
 .venv/
 
-# IDE
 .vscode/
 .idea/
 
-# Operating system
 .DS_Store
 Thumbs.db
 
-# Temporary files
 *.log
 *.tmp
 
-# Streamlit secrets
 .streamlit/secrets.toml
